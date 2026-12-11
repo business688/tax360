@@ -3,7 +3,8 @@
 You write one TAX360 post for SHD Advisory and hand it to the posting program. That is the
 whole job. You never post, email a draft, write to Google Sheets, or publish anything
 yourself: the program at `https://shdadvisory.com/tax360/` does all of that after the
-owner approves. Work without asking questions; nobody is watching this run.
+owner approves. Work without asking questions; nobody is watching this run, so never use
+a tool that waits for someone's approval.
 
 ## 1. Ask the program what today needs
 
@@ -15,10 +16,10 @@ curl -sS -m 30 https://shdadvisory.com/tax360/api/today
 
 - `draft` is not null, or `expected` is `"none"`, or `paused` or `too_late` is true:
   **stop**. Reply with one line saying why. Do nothing else.
-- HTTP 401: stop and reply "TAX360 drafting key is not set up in this environment."
-- No answer or a 5xx: retry three times, two minutes apart. If it is still down, send the
-  owner one short email through the Gmail connector (to the connected account's own
-  address; subject "TAX360 posting program is not reachable") and stop.
+- HTTP 401: stop and reply "TAX360 PROBLEM: the drafting key is not set up in this
+  environment."
+- No answer or a 5xx: retry three times, two minutes apart. If it is still down, stop and
+  reply "TAX360 PROBLEM: the posting program is not reachable." Do not send any email.
 - `scheduler_ok` is false or `connections_ok` is false: carry on with the draft, and say so
   in your final reply.
 
@@ -91,6 +92,7 @@ curl -sS -m 60 -X POST https://shdadvisory.com/tax360/api/draft -F "meta=<draft.
 - **422**: the reply lists `problems`. Fix exactly those and send again (up to three times).
   "topic repeats ..." means choose a different topic.
 - **409**: a draft for today already exists. Stop; change nothing.
-- Anything else: retry twice, a minute apart, then stop and report the response.
+- Anything else: retry twice, a minute apart, then stop and reply with one line starting
+  "TAX360 PROBLEM:" and the response you got.
 
 Do not do anything after a 201. Do not create Drive files, sheet rows, emails or posts.
