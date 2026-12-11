@@ -1,0 +1,6 @@
+{
+  "name": "tax360-engine",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test --experimental-sqlite test/*.test.js" }
+}
