@@ -47,7 +47,7 @@ done
 
 echo "3/6 secrets"
 FIRST=0
-if ! curl -sS -o /dev/null --fail -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN:-injected-by-proxy}" "$API/accounts/$ACCT/workers/scripts/$NAME/settings"; then FIRST=1; fi
+if ! curl -s -o /dev/null --fail -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN:-injected-by-proxy}" "$API/accounts/$ACCT/workers/scripts/$NAME/settings"; then FIRST=1; fi
 python3 - "$OUT/metadata.json" "$DB" "$FIRST" "$OUT/setup-link.txt" "$SITE_WORKER" <<'PY'
 import json, secrets, sys, os
 out, db, first, link, site = sys.argv[1:6]
