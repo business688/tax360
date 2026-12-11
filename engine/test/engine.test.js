@@ -304,6 +304,23 @@ test('test mode: private chat + unpublished Facebook post, website untouched, po
   w.at('2026-12-16', '08:30');
   await w.engine().intake(draft({ date: '2026-12-16' }), png());
   assert.equal((await w.post('2026-12-16')).mode, 'live');
+  assert.equal((await w.engine().today()).draft.mode, 'live');
+});
+
+test('a finished test post does not hold the day once the program is live', async () => {
+  const w = await world({ mode: 'test' });
+  w.at(D, '09:00');
+  await w.engine().intake(draft({ date: D, title: 'Holiday gifts for clients and the 25 dollar limit' }), png());
+  await approve(w, D); await w.tick(4);
+  assert.equal((await w.engine().today()).draft.mode, 'test');       // still test mode: the day is taken
+  await w.engine().store.set('mode', 'live');
+  assert.equal((await w.engine().today()).draft, null);              // live: the drafting task sees a free day
+  w.at(D, '09:50'); await w.tick(1);
+  assert.equal(w.mail.filter((m) => /No draft arrived/.test(m.subject)).length, 1);
+  const r = await w.engine().intake(draft({ date: D }), png());
+  assert.equal(r.status, 201);
+  assert.equal((await w.post(D)).mode, 'live');
+  assert.equal((await w.engine().today()).draft.status, 'pending');
 });
 
 test('draft checks reject what used to slip through', async () => {

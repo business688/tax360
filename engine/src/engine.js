@@ -106,6 +106,12 @@ export function checkDraft(meta, card, ctx) {
 
 // ---- the engine -------------------------------------------------------------------
 
+// Nothing has been sent for this row, or it is finished.
+const idleRow = (p) => (!p.tg_state && !p.fb_state) || !!p.closed_at;
+// Does this row hold its day? Once the program is live, a leftover test post does not:
+// the drafting task is told the day is free, and a real draft replaces it.
+const holdsDay = (p, mode) => !!p && !(mode === 'live' && p.mode === 'test' && idleRow(p));
+
 export class Engine {
   constructor(env, deps = {}) {
     this.env = env;
@@ -151,11 +157,12 @@ export class Engine {
     const post = await this.store.post(t.date);
     const last = await this.store.get('last_tick');
     const health = JSON.parse((await this.store.get('health')) || 'null');
+    const mode = await this.store.mode();
     return {
       date: t.date, eastern_time: `${String(Math.floor(t.hm / 60)).padStart(2, '0')}:${String(t.hm % 60).padStart(2, '0')}`,
-      mode: await this.store.mode(), paused: !!(await this.store.get('paused')),
+      mode, paused: !!(await this.store.get('paused')),
       expected: expectedType(t.date),
-      draft: post ? { status: post.status, title: post.title, mode: post.mode } : null,
+      draft: holdsDay(post, mode) ? { status: post.status, title: post.title, mode: post.mode } : null,
       too_late: t.hm >= T.CUTOFF,
       scheduler_ok: !!last && ageS(now, last) < 300,
       connections_ok: health ? health.ok : null, connection_problems: health ? health.problems : [],
@@ -174,8 +181,7 @@ export class Engine {
     }
     const existing = await this.store.post(fields.date);
     if (existing) {
-      const idle = !existing.tg_state && !existing.fb_state || !!existing.closed_at;
-      const replaceable = idle && (existing.mode === 'test' || existing.status === 'skipped');
+      const replaceable = idleRow(existing) && (existing.mode === 'test' || existing.status === 'skipped');
       if (!replaceable) {
         return { status: 409, body: { ok: false, error: 'exists', message: `A draft for ${fields.date} already exists (${existing.status}). Nothing was changed.`, draft: { status: existing.status, title: existing.title } } };
       }
@@ -263,7 +269,7 @@ export class Engine {
   async checkMissing(t) {
     const want = expectedType(t.date);
     if (want === 'none' || t.hm < T.MISSING || t.hm >= T.CUTOFF) return;
-    if (await this.store.post(t.date)) return;
+    if (holdsDay(await this.store.post(t.date), await this.store.mode())) return;
     await this.alert('missing:' + t.date, `No draft arrived for ${niceDate(t.date)}`, [
       `Today is a${want === 'economic' ? 'n economic update' : ' tax tip'} day, but the drafting task has not delivered a draft by 9:45 AM ET.`,
       'Nothing will post today unless a draft arrives. To fix it, open Claude and say: "Draft today\'s TAX360 post."',
