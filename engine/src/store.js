@@ -109,7 +109,9 @@ export class Store {
   // Titles used in the last `days` days (engine posts that went out + pre-engine history).
   async recentTitles(sinceDate) {
     const a = (await this.db.prepare(
-      "SELECT date, title FROM posts WHERE date >= ? AND mode = 'live' AND status IN ('pending','approved','posted')").bind(sinceDate).all()).results;
+      // Every live draft counts, including ones that expired or were skipped: a topic the
+      // owner already saw must not come back as a "new" draft.
+      "SELECT date, title FROM posts WHERE date >= ? AND mode = 'live'").bind(sinceDate).all()).results;
     const b = (await this.db.prepare('SELECT date, title FROM legacy WHERE date >= ?').bind(sinceDate).all()).results;
     const seen = new Set(a.map((x) => x.date));
     return [...a, ...b.filter((x) => !seen.has(x.date))].sort((x, y) => (x.date < y.date ? 1 : -1));

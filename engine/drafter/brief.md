@@ -24,14 +24,36 @@ curl -sS -m 30 https://shdadvisory.com/tax360/api/today
   in your final reply.
 
 `expected` is `"tip"` (Mon/Wed/Fri) or `"economic"` (first Monday of the month).
-`recent_titles` lists every topic of the last 12 months.
+`recent_titles` lists every topic of the last 12 months, back to the first TAX360 post
+(June 2026), including drafts the owner did not approve.
 
 ## 2. Write the post
+
+### REPEAT RULE (the owner's standing rule; it overrides any topic idea you have)
+
+A topic is a REPEAT when it covers the same SUBJECT as any earlier post, whatever the
+wording, angle, hook or year: the same form (e.g. 1099-NEC, 1099-K, W-9, 8283), the same
+threshold, limit or dollar line, the same rule or credit, or the same deadline. A new
+angle, a new year's figure, or "what changed" on the same form or threshold is still a
+repeat. Real example: the 1099-NEC $600 -> $2,000 threshold ran July 20, 2026; drafts
+on Dec 14, 16 and 18, 2026 reworded it and the owner rejected all three.
+
+Before writing, do this REPEAT CHECK and keep its result for your final reply:
+1. Write down your candidate topic's subjects: every form number, threshold/limit, rule
+   or credit, and deadline it is mainly about.
+2. Go through EVERY entry in `recent_titles`, not just the last few. For each, note its
+   main form/threshold/rule/deadline.
+3. If any subject from step 1 is the main subject of any earlier title, the candidate is a
+   repeat: drop it and pick a topic on a different form, threshold or rule. Repeat the
+   check for each new candidate.
+4. When in doubt, treat it as a repeat and choose something else.
+
+The program also checks this and answers 422 "topic repeats ..." for a same-subject draft.
 
 ### Tax tip (`expected: "tip"`)
 
 - Pick one practical US tax topic for small-business owners and self-employed people that
-  is timely for this week and **not** in `recent_titles` (not even reworded).
+  is timely for this week and passes the REPEAT CHECK above.
 - Check every figure, limit, date and form number against IRS.gov or another primary
   source by web search today. Keep the source for the `source` field. If you cannot verify
   a number, do not use it.
@@ -48,12 +70,15 @@ curl -sS -m 30 https://shdadvisory.com/tax360/api/today
 
 ### Economic update (`expected: "economic"`)
 
-- Gather this month's picture for small business: the latest NSBA emails in Gmail, plus
-  current official figures by web search (inflation, jobs, Fed rate, small-business
-  optimism). Use only numbers you verified today, with the release month.
+- Gather this month's picture for small business: the latest NSBA emails in Gmail (if a
+  Gmail tool is available), plus current official figures by web search (inflation, jobs,
+  Fed rate, small-business optimism). Use only numbers you verified today, with the release
+  month.
 - If the Drive document "TAX360 Aggregate Insights (anonymized)" is available, you may use
   its figures, always framed as modeled estimates.
 - `en`: 280 to 380 words. `ru`: 150 to 220 words. Same formatting rules as a tip.
+- Any tax move you suggest in an economic update must also pass the REPEAT CHECK as the
+  post's main subject; the economy itself may recur monthly.
 - Card: a clean dashboard infographic of 3 to 5 indicators, portrait 1080x1350 PNG, SHD
   brand palette (deep teal background, gold figures), no date on it.
 
@@ -87,10 +112,12 @@ Write `draft.json` (UTF-8):
 curl -sS -m 60 -X POST https://shdadvisory.com/tax360/api/draft -F "meta=<draft.json" -F "card=@card.png;type=image/png"
 ```
 
-- **201**: done. The program emails the owner for approval. Reply with one line: the title
-  and "sent for approval".
+- **201**: done. The program emails the owner for approval. Reply with one line: the title,
+  "sent for approval", and the subjects your REPEAT CHECK compared (e.g. "Form 1099-K
+  threshold: not in history").
 - **422**: the reply lists `problems`. Fix exactly those and send again (up to three times).
-  "topic repeats ..." means choose a different topic.
+  "topic repeats ..." means choose a topic on a DIFFERENT form, threshold or rule, never a
+  reworded version of the same one, and run the REPEAT CHECK again.
 - **409**: a draft for today already exists. Stop; change nothing.
 - Anything else: retry twice, a minute apart, then stop and reply with one line starting
   "TAX360 PROBLEM:" and the response you got.

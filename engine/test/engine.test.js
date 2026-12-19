@@ -323,6 +323,27 @@ test('a finished test post does not hold the day once the program is live', asyn
   assert.equal((await w.engine().today()).draft.status, 'pending');
 });
 
+test('a reworded draft on an already-posted subject is rejected', async () => {
+  const ctx = { today: D, hm: 510, mode: 'live', recent: [
+    { date: '2026-07-20', title: 'The 1099-NEC threshold rose from $600 to $2,000' },
+    { date: '2026-12-02', title: 'Customers pay you through PayPal or Venmo? The 1099-K line is back at $20,000' },
+  ] };
+  const probs = (title) => checkDraft(draft({ title }), png(), ctx).problems.join(' | ');
+  assert.match(probs('Paid a contractor in 2026? The 1099 line is now $2,000, not $600'), /same subject \(1099-nec\)/);
+  assert.match(probs('Paying contractors? The 1099-NEC line rose from $600 to $2,000'), /topic repeats/);
+  assert.match(probs('Sold on Etsy or eBay? Form 1099-K is coming in January'), /same subject \(1099-k\)/);
+  assert.equal(probs('Home office deduction for S corporation owners'), '');
+});
+
+test('an expired or skipped live draft still counts as history', async () => {
+  const w = await world();
+  await w.engine().store.set('mode', 'live');
+  await w.engine().intake(draft({ date: D, title: 'Paying contractors? The 1099-NEC line rose from $600 to $2,000' }), png());
+  await w.engine().store.db.prepare("UPDATE posts SET status = 'expired' WHERE date = ?").bind(D).run();
+  const titles = (await w.engine().store.recentTitles('2026-01-01')).map((r) => r.title);
+  assert.ok(titles.includes('Paying contractors? The 1099-NEC line rose from $600 to $2,000'));
+});
+
 test('draft checks reject what used to slip through', async () => {
   const ctx = { today: D, hm: 510, mode: 'live', recent: [{ date: '2026-12-09', title: 'Year-end bonus for your team: timing decides which year' }] };
   const bad = (over, card = png()) => checkDraft(draft(over), card, ctx).problems.join(' | ');

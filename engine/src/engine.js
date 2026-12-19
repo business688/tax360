@@ -8,7 +8,7 @@
 // repeat: a send is claimed in the database first, so two runs can never both post.
 import {
   et, HM, isDate, addDays, expectedType, niceDate, slugify, pngInfo, plainText, telegramHtmlProblems,
-  telegramSafe, titleSimilarity, fingerprint, wordCount, randomHex, safeFetch, esc, renderTgHtml,
+  telegramSafe, titleSimilarity, subjectKeys, fingerprint, wordCount, randomHex, safeFetch, esc, renderTgHtml,
 } from './util.js';
 import { Store } from './store.js';
 import { Telegram, channelShows } from './telegram.js';
@@ -98,8 +98,20 @@ export function checkDraft(meta, card, ctx) {
   }
 
   if (f.type === 'tip' && f.title) {
-    const hit = (ctx.recent || []).find((r) => r.date !== f.date && titleSimilarity(r.title, f.title) >= 0.6);
+    const others = (ctx.recent || []).filter((r) => r.date !== f.date);
+    const hit = others.find((r) => titleSimilarity(r.title, f.title) >= 0.6);
     if (hit) problems.push(`topic repeats "${hit.title}" (${hit.date}); pick a topic not covered in the last 12 months`);
+    else {
+      // Same subject (form, code section or named rule), however it is worded.
+      const mine = subjectKeys(f.title);
+      for (const r of others) {
+        const shared = [...subjectKeys(r.title)].filter((k) => mine.has(k));
+        if (shared.length) {
+          problems.push(`topic repeats "${r.title}" (${r.date}): same subject (${shared.join(', ')}). Pick a topic on a different form, rule or threshold, not a reworded version`);
+          break;
+        }
+      }
+    }
   }
   return { problems, warnings, fields: { ...f, stats } };
 }

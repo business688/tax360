@@ -172,6 +172,46 @@ export function titleSimilarity(a, b) {
   return small >= 3 && both === small ? Math.max(jaccard, 0.75) : jaccard;
 }
 
+// The subject a headline is about: form numbers, code sections and named rules.
+// Two headlines that share one are the same topic, however differently worded
+// ("1099-NEC line rose from $600 to $2,000" vs "Paid a contractor? The 1099 line is now $2,000").
+const NAMED_SUBJECTS = [
+  ['solo 401', 'solo-401k'], ['sep-ira', 'sep-ira'], ['sep ira', 'sep-ira'], ['simple ira', 'simple-ira'],
+  ['hsa', 'hsa'], ['health savings', 'hsa'], ['qbi', 'qbi'], ['augusta', 'augusta'], ['qsehra', 'qsehra'],
+  ['ichra', 'ichra'], ['qsbs', '1202'], ['trump account', 'trump-account'], ['roth conversion', 'roth-conversion'],
+  ['catch-up', 'catch-up'], ['de minimis', 'de-minimis'], ['bonus depreciation', 'bonus-depreciation'],
+  ['home office', 'home-office'], ['mileage', 'mileage'], ['reasonable comp', 'reasonable-comp'],
+  ['reasonable salary', 'reasonable-comp'], ['salt', 'salt'], ['ptet', 'salt'], ['overtime', 'overtime'],
+  ['startup cost', 'startup-costs'], ['start-up cost', 'startup-costs'], ['your kids', 'hire-kids'],
+  ['your children', 'hire-kids'], ['business meal', 'meals'], ['like-kind', '1031'], ['hobby', '183'],
+  ['wage base', 'ss-wage-base'], ['tax records', 'record-keeping'], ['keep records', 'record-keeping'],
+  ['cost segregation', 'cost-seg'], ['cost-seg', 'cost-seg'], ['scholarship', 'scholarship-credit'],
+  ['child care', '45f'], ['r&d', '174'], ['research cost', '174'], ['employee retention', 'erc'], ['erc', 'erc'],
+  ['beneficial owner', 'boi'], ['boi', 'boi'], ['estimated tax', 'estimated-tax'], ['quarterly tax', 'estimated-tax'],
+  ['tax payment is due', 'estimated-tax'], ['bad debt', 'bad-debt'], ['never paid you', 'bad-debt'],
+  ['contractor or employee', 'worker-class'], ['penalty relief', 'penalty-relief'], ['first-time abatement', 'penalty-relief'],
+  ['tuition', '127'], ['educational assistance', '127'], ['car loan', 'car-loan-interest'], ['new car', 'car-loan-interest'],
+  ['tax-loss', 'tax-loss'], ['give stock', 'appreciated-stock'], ['gifts for clients', 'business-gifts'],
+  ['business gift', 'business-gifts'], ['year-end bonus', 'year-end-bonus'], ['paypal', '1099-k'], ['venmo', '1099-k'],
+];
+export function subjectKeys(text) {
+  const s = ' ' + String(text || '').toLowerCase().replace(/[’']/g, "'") + ' ';
+  const keys = new Set();
+  // Forms: 1099-NEC, 1099-K, W-2, W-9, 8283, CP321J. Bare years (19xx/20xx) are not forms.
+  for (const m of s.matchAll(/(?<![$\d,.])\b(?:form\s+)?(\d{3,4}-[a-z]{1,4}|w-\d{1,2}|cp\d{2,4}[a-z]?|\d{4})\b(?![,.]\d)/g)) {
+    if (!/^(19|20)\d\d$/.test(m[1])) keys.add(m[1]);
+  }
+  // Code sections: §179, IRC §183, Section 127.
+  for (const m of s.matchAll(/(?:§+\s*|\bsection\s+|\birc\s+)(\d{2,4}[a-z]?)\b/g)) keys.add(m[1]);
+  for (const [phrase, key] of NAMED_SUBJECTS) {
+    const re = new RegExp('(^|[^a-z0-9])' + phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z0-9])');
+    if (re.test(s)) keys.add(key);
+  }
+  // "1099" alone (no suffix) means the contractor form unless the headline is about 1099-K.
+  if (keys.delete('1099') && !keys.has('1099-k')) keys.add('1099-nec');
+  return keys;
+}
+
 // A stretch of plain words from a post, used to find it again when reading a channel back.
 export function fingerprint(text) {
   const plain = plainText(text).replace(/\s+/g, ' ');
