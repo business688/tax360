@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>SHD360 product cycle</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Archivo:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#14333F;--deep:#0E262F;--steel:#1F4F5F;--ice:#C8D9DD;--ivory:#EEF3F4;--teal:#5AA7BE;--gold:#E8BC55}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--ink);color:var(--ivory);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+main{position:relative;min-height:100svh;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);column-gap:24px;padding:clamp(20px,4vh,48px) max(4vw,16px);background:radial-gradient(60% 65% at 68% 48%,#2A6478,transparent 75%),linear-gradient(#14333F,#0E262F);overflow:hidden}
+#copy{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:22px;pointer-events:none}
+#copy>*{pointer-events:auto}
+h1{font:600 clamp(32px,3.6vw,48px)/1.05 Fraunces,Georgia,serif;margin:0;text-wrap:balance}
+p{margin:0}
+#brand{font:600 21px/1.2 Fraunces,Georgia,serif;margin-bottom:12px}#brand b{color:#8FD3E8;font-weight:600}
+.lb i{display:block;font:600 12.5px/1.15 Fraunces,Georgia,serif;letter-spacing:.02em}.lb i b{color:#8FD3E8;font-weight:600}
+#stage{position:absolute;inset:0;touch-action:pan-y;cursor:grab}#stage:active{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .45s}
+button{font:500 15px/1.2 Archivo,system-ui,sans-serif;color:var(--ivory);background:none;border:1px solid #ffffff38;border-radius:99px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--ivory)}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#0E262F99;border-radius:99px;padding:4px}
+#tiers button{border:0;padding:0 4px}#tiers [aria-pressed=true]{background:var(--ivory);color:var(--ink);font-weight:600}
+#tierline{color:var(--ice);margin-top:10px;font-size:15px;min-height:3em}
+#card{min-height:262px;border-top:1px solid #ffffff30;padding-top:18px}
+#card h2{font:600 26px/1.15 Fraunces,Georgia,serif;margin:0 0 4px}
+#tag{color:var(--gold);font-weight:500;font-size:15px}#desc{margin-top:10px}
+#pass{margin-top:10px;color:var(--ice)}#pass b{color:var(--ivory);font-weight:600}
+#role{margin-top:12px;font:600 18px/1.3 Fraunces,Georgia,serif;color:var(--ice)}#role.usd{color:var(--gold)}
+#sum{position:absolute;left:0;top:0;text-align:center;pointer-events:none;color:var(--gold);font:600 25px/1.05 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;z-index:70;white-space:nowrap;transition:opacity .4s}#sum span{display:block;font:500 13px/1.3 Archivo,system-ui,sans-serif;color:var(--ice)}
+#ctl{display:flex;gap:8px;flex-wrap:wrap}#ctl button{padding:0 14px}
+#ctl .yr[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:600}
+#play{width:84px}
+small{font-size:13px;color:#A9BFC8;display:block}
+.lb{position:absolute;left:0;top:0;min-height:44px;border-radius:14px;padding:4px 12px;line-height:1.15;font-size:14px;white-space:nowrap;background:none;border-color:transparent;text-shadow:0 1px 6px #0E262F,0 0 2px #0E262F;will-change:transform}
+.lb.off{color:#8FA6AD;}
+
+.lb.on{color:var(--gold);font-weight:600}
+@media(max-width:900px){main{display:flex;flex-direction:column;padding-top:24px;min-height:0;background:radial-gradient(90% 40% at 50% 45%,#2A6478,transparent 80%),linear-gradient(#14333F,#0E262F)}
+#copy{display:contents}#top{order:0}#pick{order:1;margin-top:18px}#stage{order:2;position:relative;inset:auto;height:min(108vw,540px);margin:0 max(-4vw,-16px)}#ctl{order:3;justify-content:center;margin:20px 0 18px}#card{order:4;min-height:285px}small{order:5;margin-top:12px}
+#tierline{min-height:3em}#sum{font-size:17px}#sum span{font-size:12px}.lb{font-size:13px;padding:3px 9px;min-height:38px}}
+@media(max-width:420px){#ctl{gap:6px}#ctl button{padding:0 11px}#play{width:72px}}
+#loophead,#cta{display:none}#loophead{font:600 clamp(26px,3.4vw,40px)/1.1 Fraunces,Georgia,serif;margin:0;text-wrap:balance}
+.embed main{min-height:760px;background:radial-gradient(42% 60% at 68% 48%,#2A6478,transparent 75%),#14333F}
+.embed #top{display:none}
+.loop main{display:flex;flex-direction:column;align-items:center;min-height:0;padding:44px 16px 32px;background:radial-gradient(60% 55% at 50% 52%,#2A6478,transparent 75%),#14333F}
+.loop #copy{display:contents}.loop #top{order:0;text-align:center}.loop #brand,.loop h1,.loop #pick,.loop #card,.loop .yr{display:none}
+.loop #loophead{display:block}.loop #cta{display:inline-block;margin-top:12px;color:var(--gold);font-weight:600;text-underline-offset:4px}
+.loop #stage{order:1;position:relative;inset:auto;width:100%;height:min(104vw,560px);margin:0;cursor:default}.loop .lb{pointer-events:none}
+.loop #ctl{order:2;margin-top:22px}.loop small{order:3;margin-top:12px;text-align:center;max-width:60ch}
+@media(max-width:900px){.embed main{min-height:0;padding-top:4px;background:radial-gradient(60% 34% at 50% 34%,#2A6478,transparent 80%),#14333F}}
+</style></head><body>
+<main>
+<div id="copy">
+<div id="top"><h2 id="loophead"></h2><a id="cta" href="/#process" target="_top"></a><p id="brand">The SHD<b>360</b>™ Product Family</p>
+<h1>From filing to strategy and back, every year.</h1></div>
+<div id="pick"><div id="tiers" role="group" aria-label="Service tier"></div><p id="tierline"></p></div>
+<div id="card"><h2 id="name"></h2><p id="tag"></p><p id="desc"></p><p id="pass"></p><p id="role"></p></div>
+<div id="ctl"><button id="play">Pause</button></div>
+<small id="note"></small>
+</div>
+<div id="stage" aria-label="3D view of the SHD360 cycle; drag to rotate"></div>
+</main>
+<script src="shd360-three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i), TAU=Math.PI*2;
+// ---------- content (edit here) ----------
+const D={"en": {"P": [["Tax Preparation", "Included with every tier", "Your return, prepared right, with audit defense and IRS notice support behind it.", "the filed return"], ["Snapshot", "Included with every return", "Shows you what happened: an audit-risk review and analysis of the return we just filed.", "savings, missed deductions and audit-risk flags"], ["Radar", "Included with Navigator and Autopilot", "Protects you year-round: continuous watch over your IRS accounts, with specialists ready to step in.", "a clear view of your IRS accounts"], ["Diagnostic", "Included with Navigator and Autopilot", "Shows where you stand: this year’s tax position against your last two returns, with year-end moves to act on.", "your current position"], ["Blueprint", "Included with Autopilot", "Shows you what’s possible: a planning analysis across 35+ of the most effective tax strategies.", "strategies priced in dollars"], ["Strategy", "Separate engagement, scoped and priced first", "Makes it happen: each strategy from your Blueprint put to work, agreed before work begins.", "strategies already in place"]], "T": ["One-time engagement. This year’s return done right, and reviewed after filing.", "Monthly membership. Taxes prepared, protected and watched all year.", "Monthly membership for business owners. The full cycle, ready for Strategy engagements."], "ROLE": ["Sets the baseline", "Flags what was missed", "Protects what you’ve saved", "Measures where you stand", "Looks for new strategies", "Keeps strategies working"], "ident": "identified", "work": "Puts the savings to work", "rep": "from strategies that repeat", "est": "est. savings", "year": "Year", "play": "Play", "pause": "Pause", "pas": "Passes <b>{g}</b> to {n}.", "ny": "next year’s return", "next": "The next step, <b>{n}</b>, comes with {t}.", "no": "Not part of {t}.", "note": "Savings shown are estimates. Results vary based on entity structure, revenue, available strategies, and complexity.", "head": "Every year builds on the last.", "cta": "See how SHD360 works", "tier": "Service tier", "view": "3D view of the SHD360 cycle; drag to rotate"}, "ru": {"P": [["Подготовка декларации", "Включена в каждый пакет", "Ваша декларация, подготовленная правильно, с защитой при проверках и поддержкой по уведомлениям IRS.", "поданную декларацию"], ["Snapshot", "Включено в каждую декларацию", "Показывает, что произошло: проверка аудит-рисков и анализ только что поданной декларации.", "экономию, упущенные вычеты и аудит-риски"], ["Radar", "Включен в Navigator и Autopilot", "Защищает вас круглый год: постоянное наблюдение за вашими счетами в IRS и специалисты, готовые вмешаться.", "ясную картину ваших счетов в IRS"], ["Diagnostic", "Включен в Navigator и Autopilot", "Показывает, где вы находитесь сейчас: налоговая ситуация этого года в сравнении с двумя последними декларациями и шаги до конца года.", "вашу текущую налоговую позицию"], ["Blueprint", "Включен в Autopilot", "Показывает, что возможно: плановый анализ по 35+ самым эффективным налоговым стратегиям.", "стратегии с оценкой в долларах"], ["Strategy", "Отдельный проект: объём и цена согласуются заранее", "Воплощает в жизнь: каждая стратегия из вашего Blueprint внедряется, а условия согласуются до начала работы.", "уже внедрённые стратегии"]], "T": ["Разовая услуга. Декларация этого года подготовлена правильно и проверена после подачи.", "Ежемесячное членство. Налоги подготовлены, защищены и под наблюдением весь год.", "Ежемесячное членство для владельцев бизнеса. Полный цикл с готовностью к проектам Strategy."], "ROLE": ["Задаёт отправную точку", "Отмечает упущенное", "Защищает то, что вы сэкономили", "Оценивает вашу позицию", "Ищет новые стратегии", "Поддерживает работу стратегий"], "ident": "выявлено", "work": "Превращает экономию в результат", "rep": "от повторяющихся стратегий", "est": "оценка", "year": "Год", "play": "Пуск", "pause": "Пауза", "pas": "Передаёт <b>{g}</b> → {n}.", "ny": "декларация следующего года", "next": "Следующий шаг, <b>{n}</b>, доступен в {t}.", "no": "Не входит в {t}.", "note": "Показанная экономия — оценка. Результаты зависят от структуры компании, выручки, доступных стратегий и сложности.", "head": "Каждый год опирается на предыдущий.", "cta": "Как работает SHD360", "tier": "Уровень обслуживания", "view": "3D-модель цикла SHD360"}, "uk": {"P": [["Підготовка декларації", "Включено в кожен пакет", "Ваша декларація, підготовлена правильно, із захистом під час перевірок і підтримкою щодо повідомлень IRS.", "подану декларацію"], ["Snapshot", "Включено в кожну декларацію", "Показує, що відбулося: перевірка аудит-ризиків і аналіз щойно поданої декларації.", "заощадження, пропущені вирахування та аудит-ризики"], ["Radar", "Включено в Navigator та Autopilot", "Захищає вас цілий рік: постійне спостереження за вашими рахунками в IRS і фахівці, готові втрутитися.", "чітку картину ваших рахунків в IRS"], ["Diagnostic", "Включено в Navigator та Autopilot", "Показує, де ви зараз: податкова ситуація цього року порівняно з двома останніми деклараціями та кроки до кінця року.", "вашу поточну податкову позицію"], ["Blueprint", "Включено в Autopilot", "Показує, що можливо: плановий аналіз за 35+ найефективнішими податковими стратегіями.", "стратегії з оцінкою в доларах"], ["Strategy", "Окремий проєкт: обсяг і ціна погоджуються заздалегідь", "Втілює в життя: кожна стратегія з вашого Blueprint впроваджується, а умови погоджуються до початку роботи.", "уже впроваджені стратегії"]], "T": ["Разова послуга. Цьогорічна декларація підготовлена правильно й перевірена після подання.", "Щомісячне членство. Податки підготовлені, захищені й під наглядом цілий рік.", "Щомісячне членство для власників бізнесу. Повний цикл із готовністю до проєктів Strategy."], "ROLE": ["Задає відправну точку", "Позначає пропущене", "Захищає те, що ви заощадили", "Оцінює вашу позицію", "Шукає нові стратегії", "Підтримує роботу стратегій"], "ident": "виявлено", "work": "Перетворює заощадження на результат", "rep": "від стратегій, що повторюються", "est": "оцінка", "year": "Рік", "play": "Пуск", "pause": "Пауза", "pas": "Передає <b>{g}</b> → {n}.", "ny": "декларація наступного року", "next": "Наступний крок, <b>{n}</b>, доступний у {t}.", "no": "Не входить до {t}.", "note": "Показані заощадження — оцінка. Результати залежать від структури компанії, доходу, доступних стратегій і складності.", "head": "Кожен рік спирається на попередній.", "cta": "Як працює SHD360", "tier": "Рівень обслуговування", "view": "3D-модель циклу SHD360"}};
+// language follows the page this is embedded in (html lang), else ?lang=
+const qs=new URLSearchParams(location.search),LOOP=qs.get('mode')=='loop';let host=null;try{if(parent!==window)host=parent.document.documentElement}catch(e){}
+let L=D[qs.get('lang')]?qs.get('lang'):'en';if(host&&D[host.lang])L=host.lang;
+document.body.className=LOOP?'loop':host?'embed':'';
+const X=()=>D[L],P=[0,1,2,3,4,5],T=[{n:'Foundation',c:2},{n:'Navigator',c:4},{n:'Autopilot',c:6}],fmt=(s,o)=>s.replace(/\{(\w)\}/g,(_,c)=>o[c]);
+// Savings estimates: first year, and the share that repeats each year
+const FIRST=15500,REPEAT=5700,usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+const role=()=>{const i=k%6,y=k/6|0;if(tier&&k==3)return usd(FIRST)+' '+X().ident;if(tier==2&&k==5)return X().work;if(tier&&i==0&&y)return '+'+usd(REPEAT)+' '+X().rep;return X().ROLE[i]};
+const total=n=>tier<1||n<3?0:FIRST+REPEAT*(n/6|0),stageName=n=>n<6?X().ident:X().est;
+const DWELL=LOOP?1.9:2.6,MOVE=1.1,YEARS=3,LAST=YEARS*6-1;
+// ---------- state ----------
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let tier=2,k=0,t=0,playing=!calm,drag=0,dragging=null;
+const lit=i=>i<T[tier].c;
+$('tiers').innerHTML=T.map((x,i)=>`<button id="tier${i}">${x.n}</button>`).join('');
+$('play').insertAdjacentHTML('afterend',[1,2,3].map(y=>`<button class="yr" id="yr${y}"></button>`).join(''));
+$('stage').innerHTML=P.map((p,i)=>`<button class="lb" id="st${i}" ><i>SHD<b>360</b></i><span></span></button>`).join('')+'<div id="sum"><b></b><span></span></div>';
+const labels=P.map((_,i)=>$('st'+i));
+function ui(){
+ const i=k%6,y=k/6|0,[pn,pt,pd,pg]=X().P[i],on=lit(i);
+ $('name').textContent='SHD360™ '+pn;$('tag').textContent=pt;$('desc').textContent=pd;
+ const nx=i==5?X().ny:X().P[i+1][0],more=i==5||lit(i+1);$('pass').innerHTML=!on?fmt(X().no,{t:T[tier].n}):more?fmt(X().pas,{g:pg,n:nx}):fmt(X().next,{n:nx,t:i==1?'Navigator':'Autopilot'});
+ $('tierline').textContent=X().T[tier];
+ $('role').textContent=lit(i)?role():'';$('role').className=/\$/.test($('role').textContent)?'usd':'';
+ T.forEach((_,j)=>$('tier'+j).setAttribute('aria-pressed',j==tier));
+ for(let j=0;j<3;j++)$('yr'+(j+1)).setAttribute('aria-pressed',j==y);
+ labels.forEach((b,j)=>{b.className='lb'+(lit(j)?'':' off')+(j==5&&lit(j)?' sep':'')+(j==i?' on':'')});
+ $('play').textContent=playing?X().pause:X().play}
+function words(){document.documentElement.lang=L;labels.forEach((b,i)=>{b.lastChild.textContent=X().P[i][0];b.setAttribute('aria-label','SHD360 '+X().P[i][0]);if(LOOP)b.tabIndex=-1});for(let y=1;y<4;y++)$('yr'+y).textContent=X().year+' '+y;$('note').textContent=X().note;$('loophead').textContent=X().head;$('cta').textContent=X().cta;$('tiers').setAttribute('aria-label',X().tier);$('stage').setAttribute('aria-label',X().view);ui();fit()}
+// embedded: the frame grows to fit its content
+function fit(){try{const f=window.frameElement;if(f){const n=Math.ceil(document.querySelector('main').getBoundingClientRect().height);if(n>200&&Math.abs(n-f.clientHeight)>1)f.style.height=n+'px'}}catch(e){}}
+if(host)new MutationObserver(()=>{if(D[host.lang]&&host.lang!=L){L=host.lang;words()}}).observe(host,{attributes:true,attributeFilter:['lang']});
+new ResizeObserver(fit).observe(document.querySelector('main'));
+const go=(n,stop)=>{k=n;t=0;if(stop)playing=false;ui()};
+T.forEach((_,j)=>$('tier'+j).onclick=()=>{tier=j;if(!lit(k%6))k-=k%6;t=0;ui()});
+[0,1,2].forEach(j=>$('yr'+(j+1)).onclick=()=>go(j*6));
+labels.forEach((b,j)=>b.onclick=()=>go((k/6|0)*6+j,true));
+$('play').onclick=()=>{playing=!playing;ui()};
+words();
+// ---------- 3D ----------
+const stage=$('stage');let R3;
+try{R3=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){
+ // No WebGL: labels sit in a flat ring and the cards still work.
+ const flat=()=>{const w=stage.clientWidth,h=stage.clientHeight,x0=innerWidth>900&&!LOOP?430:0;labels.forEach((b,i)=>{const a=i*TAU/6,r=Math.min((w-x0)*.34,h*.36);b.style.transform=`translate(${x0+(w-x0)/2+r*Math.sin(a)}px,${h/2-r*Math.cos(a)}px) translate(-50%,-50%)`})};flat();addEventListener('resize',flat)}
+if(R3){
+stage.prepend(R3.domElement);R3.setPixelRatio(Math.min(devicePixelRatio,2));R3.toneMapping=THREE.ACESFilmicToneMapping;R3.toneMappingExposure=1.1;
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,.1,120),W=new THREE.Group();S.add(W);
+// studio: long softboxes give the metal its highlights
+{const e=new THREE.Scene(),b=(c,k,x,y,z,a,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k)}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};
+ e.background=new THREE.Color('#0b2029');b('#ffffff',9,0,12,8,16,2.4,.2);b('#cfeefa',6,-13,3,6,2,14,.2);b('#ffe2a8',5,13,1,7,2,12,.2);b('#5AA7BE',3,0,-10,6,18,3,.2);
+ S.environment=new THREE.PMREMGenerator(R3).fromScene(e,.03).texture}
+const key=new THREE.DirectionalLight('#ffffff',1.4);key.position.set(-9,4,4);S.add(key);
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),clamp=x=>Math.min(Math.max(x,0),1),ease=x=>x*x*(3-2*x);
+const metal=(c,r=.24,o={})=>new THREE.MeshStandardMaterial({color:c,metalness:.85,roughness:r,...o});
+const mesh=(g,m,x=0,y=0,z=0,p)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p&&p.add(o);return o};
+const cv=document.createElement('canvas');cv.width=cv.height=256;{const x=cv.getContext('2d'),g=x.createRadialGradient(128,128,0,128,128,128);for(let i=0;i<=10;i++)g.addColorStop(i/10,`rgba(255,255,255,${Math.pow(1-i/10,2.4).toFixed(3)})`);x.fillStyle=g;x.fillRect(0,0,256,256)}
+const gtex=new THREE.CanvasTexture(cv),glow=(c,s,p)=>{const o=new THREE.Sprite(new THREE.SpriteMaterial({map:gtex,color:c,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,transparent:true}));o.scale.setScalar(s);o.renderOrder=-2;p&&p.add(o);return o};
+// spiral of light
+const RAD=5.3,PITCH=.55,at=(u,v=V())=>v.set(RAD*Math.sin(u*TAU),u*PITCH,-RAD*Math.cos(u*TAU)) /* Tax Preparation at the top, then clockwise */;
+class Helix extends THREE.Curve{getPoint(s,v){return at(s*YEARS,v||V())}}
+const trail=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{head:{value:0},lit:{value:6}},
+ vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`varying vec2 q;uniform float head,lit;void main(){float u=q.x*${YEARS}.,s=mod(u*6.,6.),on=step(s,lit),past=step(u,head),d=head-u,near=exp(-d*7.)*past;
+ vec3 c=mix(vec3(.4,.72,.84),mix(vec3(.91,.71,.33),vec3(1.,.95,.8),near),past*on);
+ float ahead=.2*step(u,head+1.)*(1.-smoothstep(.75,1.,u-head));gl_FragColor=vec4(c,mix(ahead,mix(.12,max(.22,.75*exp(-d*.9))+.25*near,on),past));}`});
+{const o=new THREE.Mesh(new THREE.TubeGeometry(new Helix,540,.026,8),trail);o.renderOrder=-3;W.add(o)}
+// ---------- the SHD360 emblem ----------
+const E=new THREE.Group();S.add(E);
+const GLYPH={"w": 411.8, "a": "M 33.1 -1.6 Q 29.0 -1.6 26.0 -0.6 Q 23.1 0.4 21.2 1.4 Q 19.3 2.3 18.4 2.3 Q 17.4 2.3 16.8 1.7 Q 16.1 1.1 15.5 0.3 Q 15.0 -0.5 14.3 -1.1 Q 13.7 -1.7 12.7 -1.7 Q 11.7 -1.7 11.0 -1.0 Q 10.3 -0.4 10.1 1.1 L 6.6 17.4 Q 6.4 18.4 6.9 19.2 Q 7.4 20.1 8.5 20.4 Q 9.7 20.8 10.6 20.4 Q 11.5 19.9 12.1 18.6 Q 15.0 13.0 18.2 9.7 Q 21.4 6.4 24.9 5.0 Q 28.4 3.6 32.1 3.6 Q 37.1 3.6 40.1 6.2 Q 43.1 8.9 43.1 13.4 Q 43.1 16.2 41.8 18.6 Q 40.4 20.9 36.6 23.1 Q 32.9 25.3 25.6 27.7 Q 17.9 30.2 13.4 33.4 Q 8.8 36.6 6.8 40.9 Q 4.7 45.2 4.7 50.9 Q 4.7 57.0 7.6 61.6 Q 10.5 66.2 15.7 68.7 Q 20.9 71.3 27.9 71.3 Q 32.4 71.3 35.4 70.4 Q 38.3 69.5 40.2 68.5 Q 42.1 67.5 43.4 67.5 Q 44.5 67.5 45.1 68.5 Q 45.7 69.5 46.4 70.5 Q 47.1 71.5 48.5 71.5 Q 49.6 71.5 50.3 70.8 Q 51.0 70.0 51.6 68.2 L 56.2 51.8 Q 56.7 50.5 56.2 49.4 Q 55.7 48.4 54.6 48.1 Q 53.4 47.7 52.5 48.1 Q 51.6 48.6 51.0 49.8 Q 47.9 56.0 44.3 59.5 Q 40.8 63.1 37.1 64.7 Q 33.3 66.2 29.5 66.2 Q 24.4 66.2 21.3 63.3 Q 18.3 60.4 18.3 55.7 Q 18.3 52.8 19.6 50.4 Q 21.0 47.9 24.7 45.6 Q 28.4 43.2 35.4 40.7 Q 43.1 37.9 47.7 34.7 Q 52.2 31.5 54.2 27.5 Q 56.2 23.5 56.2 18.2 Q 56.2 12.8 53.5 8.3 Q 50.7 3.8 45.6 1.1 Q 40.4 -1.6 33.1 -1.6 Z M 89.0 8.3 Q 89.0 7.2 89.6 6.6 Q 90.2 5.9 91.5 5.5 L 94.3 4.9 Q 96.4 4.2 96.4 2.3 Q 96.4 1.2 95.7 0.6 Q 95.0 0.0 93.4 0.0 L 69.0 0.0 Q 67.5 0.0 66.8 0.6 Q 66.0 1.2 66.0 2.3 Q 66.0 4.2 68.2 4.9 L 71.0 5.5 Q 72.2 5.9 72.9 6.6 Q 73.5 7.2 73.5 8.3 L 73.5 61.7 Q 73.5 62.8 72.9 63.5 Q 72.2 64.2 71.0 64.5 L 68.2 65.2 Q 66.0 65.8 66.0 67.7 Q 66.0 68.8 66.8 69.4 Q 67.5 70.0 69.0 70.0 L 93.4 70.0 Q 95.0 70.0 95.7 69.4 Q 96.4 68.8 96.4 67.7 Q 96.4 65.8 94.3 65.2 L 91.5 64.5 Q 90.2 64.2 89.6 63.5 Q 89.0 62.8 89.0 61.7 L 89.0 35.8 L 117.9 35.8 L 117.9 61.7 Q 117.9 62.8 117.3 63.5 Q 116.7 64.2 115.4 64.5 L 112.6 65.2 Q 110.5 65.8 110.5 67.7 Q 110.5 68.8 111.2 69.4 Q 112.0 70.0 113.5 70.0 L 137.8 70.0 Q 139.4 70.0 140.1 69.4 Q 140.8 68.8 140.8 67.7 Q 140.8 65.8 138.8 65.2 L 135.9 64.5 Q 134.7 64.2 134.1 63.5 Q 133.4 62.8 133.4 61.7 L 133.4 8.3 Q 133.4 7.2 134.1 6.6 Q 134.7 5.9 135.9 5.5 L 138.8 4.9 Q 140.8 4.2 140.8 2.3 Q 140.8 1.2 140.1 0.6 Q 139.4 0.0 137.8 0.0 L 113.5 0.0 Q 112.0 0.0 111.2 0.6 Q 110.5 1.2 110.5 2.3 Q 110.5 4.2 112.6 4.9 L 115.4 5.5 Q 116.7 5.9 117.3 6.6 Q 117.9 7.2 117.9 8.3 L 117.9 30.6 L 89.0 30.6 Z M 151.2 2.3 Q 151.2 4.2 153.4 4.9 L 156.2 5.5 Q 157.5 5.9 158.1 6.6 Q 158.7 7.2 158.7 8.3 L 158.7 61.7 Q 158.7 62.8 158.1 63.5 Q 157.5 64.2 156.2 64.5 L 153.4 65.2 Q 151.2 65.8 151.2 67.7 Q 151.2 68.8 152.0 69.4 Q 152.8 70.0 154.3 70.0 L 180.9 70.0 Q 190.1 70.0 197.7 67.3 Q 205.3 64.5 210.8 59.6 Q 216.2 54.6 219.2 47.8 Q 222.2 41.0 222.2 32.8 Q 222.2 23.4 217.8 15.9 Q 213.4 8.5 205.1 4.2 Q 196.9 0.0 185.4 0.0 L 154.3 0.0 Q 152.8 0.0 152.0 0.6 Q 151.2 1.2 151.2 2.3 Z M 184.0 5.0 Q 190.7 5.0 195.6 8.1 Q 200.6 11.2 203.4 17.5 Q 206.1 23.7 206.1 33.1 Q 206.1 40.5 204.2 46.4 Q 202.4 52.2 198.8 56.4 Q 195.3 60.6 190.3 62.8 Q 185.4 65.0 179.1 65.0 L 174.2 65.0 L 174.2 9.6 Q 174.2 7.2 175.6 6.1 Q 176.9 5.0 179.6 5.0 Z", "b": "M 253.1 38.6 Q 253.4 38.6 253.7 38.6 Q 254.8 38.7 255.9 38.7 Q 263.2 38.7 268.5 36.5 Q 273.8 34.2 276.6 30.1 Q 279.5 26.0 279.5 20.1 Q 279.5 13.6 276.2 8.7 Q 273.1 3.8 267.2 1.1 Q 261.4 -1.6 253.4 -1.6 Q 245.7 -1.6 240.5 0.5 Q 235.3 2.6 232.6 6.1 Q 230.0 9.7 230.0 14.1 Q 230.0 17.8 232.2 20.1 Q 234.4 22.4 237.7 22.4 Q 241.2 22.4 242.9 20.5 Q 244.7 18.6 244.7 15.3 L 244.7 10.6 Q 244.7 7.0 247.0 4.7 Q 249.3 2.4 253.5 2.4 Q 256.9 2.4 259.4 4.0 Q 261.9 5.7 263.3 9.1 Q 264.7 12.6 264.7 17.8 Q 264.7 26.0 261.4 29.8 Q 258.2 33.6 251.5 33.6 L 248.2 33.6 Q 246.6 33.6 245.9 34.2 Q 245.2 34.8 245.2 36.0 Q 245.2 36.9 245.6 37.7 Q 246.0 38.5 247.3 39.6 L 265.8 58.2 L 242.9 58.2 Q 241.1 58.2 240.1 57.6 Q 239.1 56.9 238.8 55.5 L 237.5 50.3 Q 237.2 49.2 236.5 48.6 Q 235.8 48.0 234.5 48.0 Q 233.3 48.0 232.5 48.7 Q 231.7 49.5 231.9 51.0 L 233.5 66.5 Q 233.6 68.1 234.8 69.0 Q 236.0 70.0 238.1 70.0 L 276.2 70.0 Q 278.3 70.0 279.2 69.5 Q 280.1 69.0 280.1 67.8 Q 280.1 67.0 279.5 66.0 Q 278.9 65.0 276.9 63.1 Z M 317.9 71.5 Q 324.6 71.5 329.2 69.5 Q 333.9 67.4 336.4 64.0 Q 338.9 60.7 338.9 56.7 Q 338.9 52.9 336.8 50.8 Q 334.7 48.7 331.1 48.7 Q 327.5 48.7 325.5 50.6 Q 323.6 52.5 323.6 56.1 L 323.6 60.1 Q 323.6 63.5 321.8 65.4 Q 320.0 67.2 316.2 67.2 Q 313.3 67.2 310.6 65.4 Q 308.0 63.6 305.9 59.5 Q 303.9 55.4 302.8 48.7 Q 301.8 43.0 301.7 35.1 Q 304.4 38.1 308.5 40.1 Q 313.4 42.4 319.3 42.4 Q 325.9 42.4 330.8 40.0 Q 335.6 37.5 338.3 32.9 Q 340.9 28.3 340.9 21.8 Q 340.9 14.8 337.7 9.6 Q 334.5 4.3 328.6 1.4 Q 322.7 -1.6 314.8 -1.6 Q 305.8 -1.6 299.4 2.5 Q 293.0 6.6 289.6 14.3 Q 286.3 22.0 286.2 32.6 Q 286.2 45.4 290.1 54.0 Q 294.0 62.7 301.1 67.1 Q 308.3 71.5 317.9 71.5 Z M 301.7 28.9 Q 301.9 20.0 303.4 14.5 Q 305.1 8.1 308.0 5.4 Q 311.0 2.7 314.7 2.7 Q 319.9 2.7 323.0 7.0 Q 326.1 11.2 326.1 20.0 Q 326.1 28.2 322.6 32.5 Q 319.2 36.7 313.7 36.7 Q 310.3 36.7 307.4 35.1 Q 304.5 33.5 302.7 30.7 Q 302.1 29.9 301.7 28.9 Z M 378.4 71.5 Q 387.8 71.5 394.4 67.2 Q 401.1 62.9 404.5 54.7 Q 408.0 46.5 408.0 34.8 Q 408.0 23.6 404.3 15.4 Q 400.6 7.2 393.8 2.8 Q 387.0 -1.6 377.8 -1.6 Q 368.4 -1.6 361.7 2.8 Q 355.1 7.1 351.6 15.3 Q 348.1 23.5 348.1 35.1 Q 348.1 46.4 351.9 54.6 Q 355.6 62.7 362.4 67.1 Q 369.2 71.5 378.4 71.5 Z M 392.2 32.9 Q 392.2 45.1 390.6 52.7 Q 388.9 60.2 385.7 63.7 Q 382.5 67.2 377.8 67.2 Q 373.4 67.2 370.3 64.0 Q 367.2 60.7 365.6 54.0 Q 363.9 47.4 363.9 37.1 Q 363.9 24.9 365.6 17.3 Q 367.3 9.7 370.5 6.2 Q 373.7 2.8 378.3 2.8 Q 382.7 2.8 385.8 6.0 Q 389.0 9.2 390.6 15.9 Q 392.2 22.6 392.2 32.9 Z"}; // Fraunces 600 outlines, 100 units per em
+const shapes=d=>{const T=d.split(' '),out=[];let i=0,p=null;const n=()=>+T[i++];
+ while(i<T.length){const c=T[i++];if(c=='M'){p=new THREE.Path();out.push(p);p.moveTo(n(),n())}else if(c=='L')p.lineTo(n(),n());else if(c=='Q')p.quadraticCurveTo(n(),n(),n(),n());else if(c=='C')p.bezierCurveTo(n(),n(),n(),n(),n(),n())}
+ const A=out.map(p=>({p,a:THREE.ShapeUtils.area(p.getPoints())})),big=A.reduce((m,x)=>Math.abs(x.a)>Math.abs(m.a)?x:m).a,solid=A.filter(x=>x.a*big>0).map(x=>{const s=new THREE.Shape();s.curves=x.p.curves;return{s,b:new THREE.Box2().setFromPoints(x.p.getPoints())}});
+ A.filter(x=>x.a*big<0).forEach(h=>{const q=h.p.getPoints()[0];solid.find(o=>o.b.containsPoint(q)).s.holes.push(h.p)});return solid.map(x=>x.s)};
+const TW=3.1,ts=TW/GLYPH.w,ivory=metal('#ffffff',.3,{metalness:.35,emissive:'#c9d6d9',emissiveIntensity:.42}),ice=metal('#4fb6d8',.42,{metalness:.3,emissive:'#3fa6c8',emissiveIntensity:.4,envMapIntensity:.4}),sideA=metal('#6f8790',.3),sideB=metal('#1d6480',.3);
+const word=new THREE.Group();E.add(word);word.scale.setScalar(ts);word.position.set(-TW/2,-35*ts+.22,.1);
+const ext={depth:13,bevelEnabled:true,bevelThickness:.8,bevelSize:.5,bevelSegments:4,curveSegments:14};
+word.add(new THREE.Mesh(new THREE.ExtrudeGeometry(shapes(GLYPH.a),ext),[ivory,sideA]),new THREE.Mesh(new THREE.ExtrudeGeometry(shapes(GLYPH.b),ext),[ice,sideB]));
+// one ring per year, six 60-degree segments per ring
+const arc=(r,w,d,a0,a1)=>{const s=new THREE.Shape();s.absarc(0,0,r+w,a0,a1,false);s.absarc(0,0,r,a1,a0,true);return new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:2,curveSegments:40})};
+const seg=[];for(let y=0;y<YEARS;y++)for(let i=0;i<6;i++){const r=1.86+y*.15,g=.022,a1=Math.PI/2-(i-.5)*TAU/6-g,a0=a1-TAU/6+2*g,m=metal('#2b5563',.35,{transparent:true});seg.push({m,o:mesh(arc(r,.085,.2,a0,a1),m,0,0,-.08-y*.13,E)})}
+const face=mesh(new THREE.CircleGeometry(1.84,96),new THREE.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec2 q;void main(){q=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 q;void main(){float r=length(q);float s=smoothstep(.35,0.,abs(q.x*.6+q.y-.55))*.1;gl_FragColor=vec4(mix(vec3(.03,.1,.13),vec3(.16,.4,.5),pow(r,5.)*.7+s),.82);}'}),0,0,-.04,E);face.renderOrder=-1;
+const halo=glow('#E8BC55',8,E);halo.position.z=-.4;const cool=glow('#3C88A2',9,E);cool.position.z=-.5;cool.material.opacity=.35;
+const cN=new THREE.Color('#2b5563'),cG=new THREE.Color('#f0c25a'),eG=new THREE.Color('#d98f1a'),eF=new THREE.Color('#ffe9b8'),zero=new THREE.Color('#000');
+// ---------- product medallions ----------
+const circ=(x,y,r,a=0,b=TAU,n=28)=>[...Array(n+1)].map((_,i)=>[x+r*Math.cos(a+(b-a)*i/n),y+r*Math.sin(a+(b-a)*i/n)]);
+// line icons: [points, isGold]
+const ICON=[
+ [[[[-.24,.34],[.1,.34],[.26,.18],[.26,-.34],[-.24,-.34],[-.24,.34]]],[[[-.12,.12],[.13,.12]]],[[[-.12,-.12],[-.02,-.22],[.15,.0]],1]],
+ [[circ(-.06,.07,.25)],[[[.13,-.12],[.33,-.32]]],[[[-.19,.0],[-.09,.1],[-.02,.03],[.08,.15]],1]],
+ [[circ(0,-.16,.42,.35,Math.PI-.35,20)],[circ(0,-.16,.25,.35,Math.PI-.35,16)],[[[0,-.16],[.2,.3]],1],[circ(0,-.16,.045,0,TAU,10),1]],
+ [[circ(0,-.12,.36,0,Math.PI,24)],[[[-.36,-.12],[.36,-.12]]],[[[0,-.12],[.17,.12]],1],[circ(0,-.12,.03,0,TAU,8),1]],
+ [[[[-.34,.27],[.34,.27],[.34,-.27],[-.34,-.27],[-.34,.27]]],[[[-.05,.27],[-.05,.02],[-.34,.02]]],[[[-.05,-.27],[-.05,-.12]]],[[[.34,.0],[.14,.0]],1],[circ(-.05,-.12,.14,0,Math.PI/2,8),1]],
+ [[[[-.34,-.28],[-.34,-.1],[-.12,-.1],[-.12,.04],[.1,.04],[.1,.18],[.32,.18]]],[[[-.34,-.28],[.34,-.28]]],[[[.02,.3],[.3,.3]],0],[[[.18,.4],[.32,.3],[.18,.2]],0]].slice(0,2).concat([[[[-.3,.08],[.14,.38]],1],[[[-.0,.385],[.145,.385],[.12,.24]],1]])];
+const stroke=(P,m,g,r=.02)=>{for(let i=0;i<P.length;i++){const a=V(...P[i],0);mesh(new THREE.SphereGeometry(r,10,8),m,a.x,a.y,0,g);if(i){const b=V(...P[i-1],0),c=mesh(new THREE.CylinderGeometry(r,r,a.distanceTo(b),10),m,0,0,0,g);c.position.copy(a).add(b).multiplyScalar(.5);c.quaternion.setFromUnitVectors(V(0,1,0),b.sub(a).normalize())}}};
+const ST=P.map((p,i)=>{const g=new THREE.Group();S.add(g);const M=[metal('#eef3f4',.2,{emissive:'#7f9aa3',emissiveIntensity:.25}),metal('#f0c25a',.22,{emissive:'#c98712',emissiveIntensity:.5}),new THREE.MeshStandardMaterial({color:'#0c2832',metalness:.1,roughness:.6,envMapIntensity:.25}),metal('#6fa9bb',.22)];M.forEach(m=>m.transparent=true);
+ const c=mesh(new THREE.CylinderGeometry(.62,.62,.09,72),M[2],0,0,-.06,g);c.rotation.x=Math.PI/2;mesh(new THREE.TorusGeometry(.62,.022,12,90),M[3],0,0,0,g);
+ const ic=new THREE.Group();ic.position.z=.03;ic.scale.setScalar(.98);g.add(ic);ICON[i].forEach(([pts,gold])=>stroke(pts,M[gold?1:0],ic));
+ const gl=glow('#E8BC55',3,g);gl.position.z=-.3;return{g,M,gl,o:1,y:i/6*PITCH,a:0,f:i<2||i==5?1:-1}});
+const hot=new THREE.MeshBasicMaterial({color:'#fff6df'}),head=mesh(new THREE.SphereGeometry(.06,16,12),hot,0,0,0,W);glow('#ffcf7a',1.2,head);
+const orb=mesh(new THREE.SphereGeometry(.06,16,12),hot,0,0,0,S);glow('#ffcf7a',1.3,orb);
+// ---------- sizing ----------
+let w=1,h=1,shift=0;
+const size=()=>{w=stage.clientWidth||1;h=stage.clientHeight||1;shift=innerWidth>900&&!LOOP?Math.min(400,w*.35)+w*.04:0;R3.setSize(w,h,false);cam.aspect=w/h;if(shift)cam.setViewOffset(w,h,-shift/2,0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()};
+const ro=new ResizeObserver(size);ro.observe(stage);size();
+stage.onpointerdown=e=>{if(!LOOP&&!e.target.closest('button'))dragging=e.clientX};
+addEventListener('pointermove',e=>{if(dragging!==null){drag+=(e.clientX-dragging)*.008;dragging=e.clientX}});
+for(const n of['pointerup','pointercancel'])addEventListener(n,()=>dragging=null);
+// ---------- loop ----------
+let last=0,clock=0,uv=0,ty=0,seen=true,sum=0;const sumB=$('sum').firstChild,sumS=$('sum').lastChild,v=V(),q=V(),fill=Array(18).fill(0);
+const io=new IntersectionObserver(e=>seen=e[0].isIntersecting);io.observe(stage);
+function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.05);last=now;if(!seen||w<2)return;
+ const d=calm?1:1-Math.exp(-dt*5);if(!calm)clock+=dt;
+ if(playing||t<DWELL){t+=dt;if(!playing)t=Math.min(t,DWELL-.01)}
+ if(t>DWELL+MOVE){if(k<LAST){k++;t=0;ui()}else{R3.domElement.style.opacity=0;if(t>DWELL+MOVE+.5){k=0;t=0;uv=0;fill.fill(0);ST.forEach((s,i)=>s.y=i/6*PITCH);R3.domElement.style.opacity=1;ui()}}}
+ const mv=ease(clamp((t-DWELL)/MOVE)),target=(k+mv)/6;uv+=(target-uv)*(calm?1:1-Math.exp(-dt*9));
+ const ot=calm?1:clamp(t/1.1);trail.uniforms.head.value=uv;trail.uniforms.lit.value=T[tier].c==6?7:T[tier].c-1;at(uv,head.position);head.visible=mv>.08&&mv<.92&&lit(k%6);
+ W.rotation.y=drag;if(dragging===null&&playing)drag*=1-dt*.5;W.updateMatrixWorld();
+ const hi=uv*PITCH;ty=hi*.8;const tan=Math.tan(cam.fov*Math.PI/360),asp=(w-shift)/w*cam.aspect,el=shift?.84:.95;
+ const dist=Math.max(6.2/(tan*asp),(shift?5.5:6.3)/tan)+2;cam.position.set(0,ty+dist*Math.sin(el),dist*Math.cos(el));cam.lookAt(0,ty,0);cam.updateMatrixWorld();
+ // emblem: faces the viewer, sways slightly
+ E.position.set(0,hi*.84,0);E.quaternion.copy(cam.quaternion);E.rotateY(Math.sin(clock*.5-.9)*.2+clamp(Math.abs(drag))*Math.sign(drag)*.3);E.rotateX(-.1+Math.sin(clock*.37)*.09);E.scale.setScalar(shift?1.04:1.16);
+ let got=0;seg.forEach(({m},n)=>{const on=lit(n%6)&&(n<k||(n==k&&ot>=1));got+=on;fill[n]+=((on?1:0)-fill[n])*d;const f=fill[n],fresh=n==k&&on?Math.max(0,1-(t-1.1)*.8):0,yr=n/6|0;
+  m.color.copy(cN).lerp(cG,f);m.emissive.copy(zero).lerp(eG,f*.75).lerp(eF,fresh*.7);m.opacity=Math.max(f,yr<=(k/6|0)?.75:.22)});
+ halo.material.opacity=.05+got/18*.3;ice.emissiveIntensity=.3+got/18*.5;
+ ST.forEach((s,i)=>{const L=Math.min(k>(k/6|0)*6+i?(k/6|0)+1:k/6|0,YEARS-1),yy=(L+i/6)*PITCH,act=i==k%6&&t<DWELL+MOVE*.6,on=lit(i);
+  s.y+=(yy-s.y)*d*.7;at(i/6,v);v.y=s.y;v.applyMatrix4(W.matrixWorld);s.g.position.copy(v);s.g.quaternion.copy(cam.quaternion);s.a+=((act?1:0)-s.a)*d;s.g.rotateY(Math.sin(clock*.6+i*1.1)*.16*(1-s.a));
+  s.o+=((on?1:.22)-s.o)*d;s.g.scale.setScalar(1+s.a*.34);s.M.forEach(m=>{m.opacity=s.o;m.depthWrite=s.o>.6});s.M[3].color.set('#6fa9bb').lerp(cG,on?s.a:0);s.gl.material.opacity=on?s.a*.5:0});
+ const fly=lit(k%6)&&ot<1;orb.visible=fly&&ot>.03;if(fly){const e=ease(ot),a=Math.PI/2-(k%6)*TAU/6,r=1.9+(k/6|0)*.15;q.set(Math.cos(a)*r,Math.sin(a)*r,.1).applyMatrix4(E.matrixWorld);orb.position.lerpVectors(ST[k%6].g.position,q,e);orb.position.y+=Math.sin(e*Math.PI)*.5}
+ labels.forEach((b,i)=>{const s=ST[i],back=s.g.position.z<-1.2?1:-1;s.f+=(back-s.f)*(calm?1:1-Math.exp(-dt*9));const up=s.f>0;b.style.opacity=Math.min(1,Math.abs(s.f)*1.3).toFixed(2);v.copy(s.g.position);q.set(0,(up?.74:-.74)*s.g.scale.y,0).applyQuaternion(cam.quaternion);v.add(q).project(cam);const bw=b.offsetWidth/2+6;
+  b.style.transform=`translate(${Math.min(Math.max((v.x+1)/2*w,bw),w-bw).toFixed(1)}px,${((1-v.y)/2*h).toFixed(1)}px) translate(-50%,${up?-100:0}%)`;b.style.zIndex=60-Math.round(v.z*20)});
+ {const n=k-(ot<1?1:0),goal=total(n);sum+=(goal-sum)*(calm?1:1-Math.exp(-dt*3.2));if(Math.abs(goal-sum)<25)sum=goal;$('sum').style.opacity=goal?1:0;if(goal){sumB.textContent=usd(sum);sumS.textContent=stageName(n)}
+ v.set(0,w<520?-.42:-.62,.2).applyMatrix4(E.matrixWorld).project(cam);$('sum').style.transform=`translate(${((v.x+1)/2*w).toFixed(1)}px,${((1-v.y)/2*h).toFixed(1)}px) translate(-50%,0)`}
+ R3.render(S,cam)}
+requestAnimationFrame(frame)}
+}</script></body></html>
